@@ -39,3 +39,53 @@ O objetivo prático é usar esse projeto como laboratório para treinar **todos 
    - **Microsoft Foundry Agent** recebe o contexto e usa **Function Calling / Tools** para consultar as políticas de reembolso indexadas no **Azure AI Search (RAG)**.
 5. **Saída:**
    - O agente decide (`aprovar`, `reprovar` ou `escalar`) e retorna uma resposta em **Structured Output (JSON)** exibida no terminal.
+
+---
+
+## Estrutura de Pastas (Escopo Inicial)
+
+```text
+reimbursement-agent/
+├── pyproject.toml
+├── .env                  # PROJECT_ENDPOINT, MODEL_DEPLOYMENT_NAME, etc. (no .gitignore)
+├── .env.example          # Modelo das variáveis necessárias
+├── main.py               # Ponto de entrada: loop de chat no terminal (CLI)
+└── src/
+    ├── __init__.py
+    ├── config.py         # Carrega .env e centraliza o DefaultAzureCredential
+    ├── security/         # Domínio 1: Content Safety (prompt shields/harm) + OpenTelemetry
+    ├── extractors/       # Domínios 3, 4, 5: Language (PII/CLU), Doc Intelligence, Vision
+    ├── rag/              # Domínio 2/5: setup/consulta de políticas no Azure AI Search
+    └── agent/            # Domínio 2: criação do Foundry Agent, Tools e Structured Output
+```
+
+---
+
+## Escopo da Prova AI-103 (Skills Measured — Abril 2026)
+
+1. **Plan and manage an Azure AI solution (25–30%):**
+   - Escolha de modelos (LLMs, SLMs, multimodais) e serviços no Microsoft Foundry.
+   - Segurança: Managed Identity, private networking, keyless credentials (`DefaultAzureCredential`) e role policies.
+   - Monitoramento: quotas, rate limits, custos, drift, qualidade de grounding e saúde do índice de busca.
+   - Responsible AI: safety filters, guardrails, evaluators, trace logging, provenance metadata e governança de agentes (aprovações e controle de acesso a tools).
+
+2. **Implement generative AI and agentic solutions (30–35%):**
+   - Consumo de modelos e RAG via Foundry SDKs (`azure-ai-projects`).
+   - Criação de agentes: roles, conversation tracking, tool schemas, function calling, memória e integração com APIs/search/content understanding.
+   - Multi-agent orchestration, fluxos autônomos/semiautônomos com safeguards e approval flows.
+   - Otimização e observabilidade: prompt engineering, reflection/self-critique, tracing, token analytics, safety signals e latency breakdowns.
+
+3. **Implement computer vision solutions (10–15%):**
+   - Entendimento multimodal: análise visual, captions, visual Q&A, alt-text e detecção de objetos/regiões.
+   - **Azure Content Understanding** para extração de características visuais (single-task e pro-mode).
+   - Responsible AI multimodal: filtros de conteúdo visual, **detecção/mitigação de indirect prompt injection em texto embutido em imagens** e regras de política visual.
+
+4. **Implement text analysis solutions (10–15%):**
+   - Extração de entidades, tópicos, resumos e **Structured JSON outputs** via prompting e Foundry Tools.
+   - Detecção de sentimento, tom, safety issues e conteúdo sensível (PII).
+   - Tradução (Azure Translator / LLM flows) e Speech (STT/TTS) quando aplicável.
+
+5. **Implement information extraction solutions (10–15%):**
+   - Pipelines de ingestão e indexação (documentos, imagens, áudio/vídeo).
+   - **Azure AI Search:** semantic search, hybrid search, vector search, enrichment skills e OCR no fluxo de RAG.
+   - Extração de documentos combinando OCR, layout analysis e field extraction; **Content Understanding** gerando saídas estruturadas ou Markdown para agentes/RAG.
