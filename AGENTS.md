@@ -89,3 +89,20 @@ reimbursement-agent/
    - Pipelines de ingestão e indexação (documentos, imagens, áudio/vídeo).
    - **Azure AI Search:** semantic search, hybrid search, vector search, enrichment skills e OCR no fluxo de RAG.
    - Extração de documentos combinando OCR, layout analysis e field extraction; **Content Understanding** gerando saídas estruturadas ou Markdown para agentes/RAG.
+
+---
+
+## Progresso Atual (Lógica & Azure AI)
+
+1. **Setup & Autenticação Keyless (`src/config.py` — Domínio 1):**
+   - Ambiente gerenciado com `uv` e variáveis sensíveis isoladas no `.env` (fora do Git).
+   - Autenticação sem API keys via `DefaultAzureCredential` (`azure-identity`) consumindo a sessão do Azure CLI (`az login`).
+   - Centralização dos clients oficiais: `AIProjectClient` (`azure-ai-projects`) com `PROJECT_ENDPOINT` / `MODEL_DEPLOYMENT_NAME` e `ContentSafetyClient` (`azure-ai-contentsafety`) com `CONTENT_SAFETY_ENDPOINT`.
+
+2. **Guardrail de Entrada (`src/security/content_safety.py` — Domínio 1):**
+   - Recurso **Azure AI Content Safety** provisionado na Azure com acesso via RBAC (*Cognitive Services User*).
+   - Função `check_safety(text, threshold)` usando `AnalyzeTextOptions` e `analyze_text(...)` para validar severidade nas 4 categorias (*Hate, SelfHarm, Sexual, Violence*) antes de acionar o LLM.
+
+3. **Inferência & Loop de Conversa (`main.py` — Domínio 2):**
+   - Consumo do modelo via `get_client().get_openai_client().chat.completions.create(...)` com manutenção de histórico multi-turno (`Message` + `history`).
+   - Validação de segurança (`check_safety`) acoplada antes de cada envio ao modelo, impedindo que inputs bloqueados sejam processados.

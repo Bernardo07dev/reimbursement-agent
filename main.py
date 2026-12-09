@@ -1,9 +1,9 @@
 from src.config import get_client, model
 from rich.console import Console
 from rich.markdown import Markdown
-from rich.panel import Panel
 from rich.prompt import Prompt
-from rich.text import Text
+from src.security.content_safety import check_safety
+from src.style.gradient import greeting
 
 class Message():
     def __init__(self, message: str, role: str = "user"):
@@ -24,8 +24,17 @@ def llm_call(history: list[Message]):
 
 def chat_bot():
     console = Console()
-    print(Panel("BEM VINDO AO REIMBURSMENT AGENT", title="REIMBURSMENT AGENT", border_style="blue"))
+    greeting()
+
     user_input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
+    
+    #Checking safety
+    check = check_safety(user_input.message)
+    while not check[0]:
+        console.print(f"[bold red]{check[1]}[/bold red]")
+        user_input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
+        check = check_safety(user_input.message)
+
     history = []
     history.append(user_input.format())
     while user_input.message != "q":
@@ -33,6 +42,13 @@ def chat_bot():
         console.print(Markdown(response))
         history.append(Message(response, "assistant").format())
         user_input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
+
+        #Checking safety
+        check = check_safety(user_input.message)
+        while not check[0]:
+            console.print(f"[bold red]{check[1]}[/bold red]")
+            user_input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
+            check = check_safety(user_input.message)
         history.append(user_input.format())
 
 chat_bot()
