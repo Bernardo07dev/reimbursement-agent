@@ -103,6 +103,11 @@ reimbursement-agent/
    - Recurso **Azure AI Content Safety** provisionado na Azure com acesso via RBAC (*Cognitive Services User*).
    - Função `check_safety(text, threshold)` usando `AnalyzeTextOptions` e `analyze_text(...)` para validar severidade nas 4 categorias (*Hate, SelfHarm, Sexual, Violence*) antes de acionar o LLM.
 
-3. **Inferência & Loop de Conversa (`main.py` — Domínio 2):**
+3. **Inferência & Loop de Conversa (`main.py`, `src/utils/llm.py` — Domínio 2):**
    - Consumo do modelo via `get_client().get_openai_client().chat.completions.create(...)` com manutenção de histórico multi-turno (`Message` + `history`).
    - Validação de segurança (`check_safety`) acoplada antes de cada envio ao modelo, impedindo que inputs bloqueados sejam processados.
+
+4. **Observabilidade & Tracing (`src/security/telemetry.py`, `src/utils/llm.py`, `main.py` — Domínios 1 e 2):**
+   - Recurso **Application Insights** (`reimbursement-agent-telemetry`) conectado ao projeto no Microsoft Foundry, com ingestão autenticada via Entra ID (`DefaultAzureCredential`) e role RBAC **Monitoring Metrics Publisher**.
+   - `setup_telemetry()` configurando `configure_azure_monitor(credential=credencial)` com `APPLICATIONINSIGHTS_CONNECTION_STRING` no `.env`.
+   - Tracing distribuído com OpenTelemetry: span raiz `chat_turn` por turno e spans filhos (`check_safety` com *safety signals* e `llm_call` com atributos da convenção GenAI: `gen_ai.operation.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` e `gen_ai.usage.output_tokens`).

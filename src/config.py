@@ -3,6 +3,7 @@ import os
 from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
 from azure.ai.contentsafety import ContentSafetyClient
+from azure.monitor.opentelemetry import configure_azure_monitor
 
 load_dotenv()
 
@@ -18,3 +19,6 @@ client_safety = ContentSafetyClient(endpoint=safety_endpoint, credential=credenc
 
 def get_client():
     return AIProjectClient(endpoint=endpoint, credential=credencial)
+
+def setup_telemetry():
+    configure_azure_monitor(credential=credencial)
