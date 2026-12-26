@@ -1,3 +1,4 @@
+from src.config import setup_telemetry
 from rich.markdown import Markdown
 from rich.console import Console
 from rich.prompt import Prompt
@@ -6,6 +7,7 @@ from src.style.gradient import greeting
 from src.utils.llm import Message, run_turn
 import uuid
 
+setup_telemetry()
 
 def chat_bot():
     session_id = str(uuid.uuid4())
@@ -16,7 +18,7 @@ def chat_bot():
     history = []
 
     while user_input.message != "q":
-        run = run_turn(history, user_input)
+        run = run_turn(history, user_input, session_id)
         console.print(Markdown(run.message))
         user_input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
 

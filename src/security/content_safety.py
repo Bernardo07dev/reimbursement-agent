@@ -2,9 +2,9 @@ from azure.ai.contentsafety.models import AnalyzeTextOptions
 from src.config import client_safety
 from opentelemetry import trace
 
-tracer = trace.get_tracer("usages_tracing")
+tracer = trace.get_tracer(__name__)
 
-@tracer.start_as_current_span("check_safety")
+@tracer.start_as_current_span("safety")
 def check_safety(text: str, threshold: int = 4) -> tuple[bool, str]:
     span = trace.get_current_span()
     response = client_safety.analyze_text(AnalyzeTextOptions(text=text))

@@ -6,9 +6,10 @@
 
 ## Regras para o Agente (Como você deve me ajudar)
 
-1. **Não code por mim:** Não escreva a implementação pronta nem resolva o código todo no meu lugar. Me guie, explique o porquê das decisões, aponte a documentação/SDK certo e me ajude a chegar na solução.
-2. **Foco exclusivo na certificação AI-103:** Todo conceito, arquitetura ou escolha técnica deve ser explicado com base no que cai na certificação **Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)**.
-3. **Use apenas ferramentas nativas do ecossistema Azure / Microsoft Foundry:** O objetivo aqui **não** é aprender IA genérica ou frameworks externos (como LangChain), e sim dominar os SDKs oficiais da Microsoft (ex: `azure-ai-projects`, SDKs de Vision, Language, Document Intelligence, AI Search) e os padrões cobrados na prova.
+1. **Respostas curtas e diretas (REGRA MAIS IMPORTANTE):** Responda apenas o que foi perguntado, da forma mais direta possível, com o mínimo de palavras. Sem explicações extras, sem listas longas e sem enrolação.
+2. **Não code por mim:** Não escreva a implementação pronta nem resolva o código todo no meu lugar. Me guie, explique o porquê das decisões, aponte a documentação/SDK certo e me ajude a chegar na solução.
+3. **Foco exclusivo na certificação AI-103:** Todo conceito, arquitetura ou escolha técnica deve ser explicado com base no que cai na certificação **Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)**.
+4. **Use apenas ferramentas nativas do ecossistema Azure / Microsoft Foundry:** O objetivo aqui **não** é aprender IA genérica ou frameworks externos (como LangChain), e sim dominar os SDKs oficiais da Microsoft (ex: `azure-ai-projects`, SDKs de Vision, Language, Document Intelligence, AI Search) e os padrões cobrados na prova.
 
 ---
 
@@ -111,3 +112,8 @@ reimbursement-agent/
    - Recurso **Application Insights** (`reimbursement-agent-telemetry`) conectado ao projeto no Microsoft Foundry, com ingestão autenticada via Entra ID (`DefaultAzureCredential`) e role RBAC **Monitoring Metrics Publisher**.
    - `setup_telemetry()` configurando `configure_azure_monitor(credential=credencial)` com `APPLICATIONINSIGHTS_CONNECTION_STRING` no `.env`.
    - Tracing distribuído com OpenTelemetry: span raiz `chat_turn` por turno e spans filhos (`check_safety` com *safety signals* e `llm_call` com atributos da convenção GenAI: `gen_ai.operation.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens` e `gen_ai.usage.output_tokens`).
+
+5. **Análise de Texto & PII (`src/extractors/language.py`, `src/utils/llm.py` — Domínio 4):**
+   - **Azure AI Language** integrado via `TextAnalyticsClient` (`client_language`) em `src/config.py`.
+   - Função `analyze_language(texto)` com span `language`, executando `recognize_pii_entities` (redaction de PII) e `analyze_sentiment` (sentimento), gravando `has_pii`, `pii_types` e `sentiment` no trace.
+   - Integrada ao `run_turn` em `src/utils/llm.py`, enviando `redacted_text` ao histórico e ao LLM.

@@ -3,6 +3,7 @@ from rich.console import Console
 from src.security.content_safety import check_safety
 from rich.prompt import Prompt
 from opentelemetry import trace
+from src.extractors.language import analyze_language
 
 tracer = trace.get_tracer("usages_tracing")
 
@@ -34,7 +35,7 @@ def llm_call(history: list[dict]):
 @tracer.start_as_current_span("chat_turn")
 def run_turn(history, input: Message, id: str) -> Message:
     span = trace.get_current_span()
-    span.set_attribute("gen_ai.conversation.id", id)
+    span.set_attribute("conversation.id", id)
     console = Console()
 
     #Checking safety
@@ -43,8 +44,12 @@ def run_turn(history, input: Message, id: str) -> Message:
         console.print(f"[bold red]{check[1]}[/bold red]")
         input = Message(Prompt.ask("[bold cyan]Você[/bold cyan]"))
         check = check_safety(input.message)
+
+    #Language Analyses
+    language = analyze_language(input.message)
+    redacted = language["redacted_text"]
     
-    history.append(input.format())
+    history.append(Message(redacted).format())
 
     #llm_call
     response = Message(llm_call(history), "assistant")
